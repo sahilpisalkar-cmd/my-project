@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FastPay - Uncertainty-Free UPI Android App</title>
+  <!-- Material Symbols & Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <!-- QR Code generation library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- jsQR for real camera QR scanning -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Desktop App Container & Frame Controls -->
+  <div class="desktop-wrapper">
+    <div class="desktop-header">
+      <div class="brand-badge">
+        <span class="material-symbols-rounded">bolt</span>
+        <span>FastPay Live Prototype</span>
+      </div>
+      <div class="frame-controls">
+        <button id="viewToggleBtn" class="pill-btn">
+          <span class="material-symbols-rounded">phone_android</span>
+          <span>Toggle Frame</span>
+        </button>
+        <button id="quickSeedBtn" class="pill-btn secondary">
+          <span class="material-symbols-rounded">restart_alt</span>
+          <span>Reset Sample Data</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Phone Shell -->
+    <div id="phoneFrame" class="phone-frame">
+      <!-- Android Notch / Speaker Bar -->
+      <div class="phone-speaker"></div>
+
+      <!-- Android Status Bar -->
+      <div class="status-bar">
+        <span class="time" id="statusTime">09:41</span>
+        <div class="status-icons">
+          <span class="material-symbols-rounded">signal_cellular_4_bar</span>
+          <span class="material-symbols-rounded">wifi</span>
+          <span class="material-symbols-rounded">battery_full</span>
+        </div>
+      </div>
+
+      <!-- App Viewport -->
+      <div id="appViewport" class="app-viewport">
+
+        <!-- 1. SPLASH SCREEN -->
+        <div id="screenSplash" class="screen active">
+          <div class="splash-content">
+            <div class="splash-logo">
+              <span class="material-symbols-rounded">bolt</span>
+            </div>
+            <div class="splash-title">
+              <span class="fast">Fast</span><span class="pay">Pay</span>
+            </div>
+            <p class="splash-tagline">Uncertainty-Free UPI Payments</p>
+            <div class="splash-spinner"></div>
+          </div>
+        </div>
+
+        <!-- 2. ONBOARDING / PROFILE SETUP -->
+        <div id="screenOnboarding" class="screen">
+          <div class="app-bar">
+            <h2>Setup FastPay Profile</h2>
+          </div>
+          <div class="screen-body">
+            <div class="info-banner blue">
+              <span class="material-symbols-rounded">security</span>
+              <p>All data is stored securely on your device only. No custom server or cloud upload.</p>
+            </div>
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="obName" value="Sahil Pisalkar" placeholder="Enter your full name">
+            </div>
+            <div class="form-group">
+              <label>Mobile Number</label>
+              <div class="input-prefix-box">
+                <span class="prefix">+91</span>
+                <input type="tel" id="obMobile" maxlength="10" value="9876543210" placeholder="10-digit mobile number">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Primary Bank</label>
+              <select id="obBank">
+                <option value="HDFC Bank" selected>HDFC Bank</option>
+                <option value="State Bank of India (SBI)">State Bank of India (SBI)</option>
+                <option value="ICICI Bank">ICICI Bank</option>
+                <option value="Axis Bank">Axis Bank</option>
+                <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+                <option value="Punjab National Bank (PNB)">Punjab National Bank (PNB)</option>
+                <option value="Bank of Baroda">Bank of Baroda</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>UPI ID (VPA)</label>
+              <input type="text" id="obUpi" value="sahil@okhdfcbank" placeholder="e.g. name@okhdfcbank">
+            </div>
+            <div class="form-group">
+              <label>Monthly Salary (₹)</label>
+              <input type="number" id="obSalary" value="65000" placeholder="Enter monthly salary">
+              <small>Used for tracking your monthly expenses (EMI, Rent, Food, etc.).</small>
+            </div>
+            <div class="form-group">
+              <label>Initial Tracked Bank Balance (₹)</label>
+              <input type="number" id="obOpeningBalance" value="15000" placeholder="Enter opening balance">
+              <small>FastPay updates this balance with every transaction.</small>
+            </div>
+            <button id="obSubmitBtn" class="primary-btn mt-24">Get Started with FastPay</button>
+          </div>
+        </div>
+
+        <!-- 3. HOME DASHBOARD -->
+        <div id="screenHome" class="screen">
+          <div class="home-header">
+            <div class="brand">
+              <div class="brand-icon">
+                <span class="material-symbols-rounded">bolt</span>
+              </div>
+              <div class="brand-text">
+                <span class="fast">Fast</span><span class="pay">Pay</span>
+              </div>
+            </div>
+            <div id="homeProfileAvatar" class="profile-avatar-btn">S</div>
+          </div>
+
+          <div class="screen-body no-pad-top pb-80">
+            <!-- Balance Card -->
+            <div class="balance-card">
+              <div class="balance-card-top">
+                <div class="bank-tag">
+                  <span class="material-symbols-rounded">account_balance</span>
+                  <span id="homeBankName">HDFC Bank</span>
+                </div>
+                <button id="balanceEyeBtn" class="icon-ghost-btn" title="Toggle visibility">
+                  <span id="eyeIcon" class="material-symbols-rounded">visibility</span>
+                </button>
+              </div>
+
+              <div class="balance-label-row">
+                <span>TRACKED BALANCE</span>
+                <span class="material-symbols-rounded info-icon" title="Tracked on device based on debits & holds">info</span>
+              </div>
+
+              <div id="homeBalanceAmount" class="balance-amount">₹15,000.00</div>
+
+              <!-- On hold badge (hidden if 0) -->
+              <div id="onHoldBanner" class="on-hold-pill hidden">
+                <span class="material-symbols-rounded">hourglass_top</span>
+                <span id="onHoldAmountText">₹0.00 ON HOLD (Pending)</span>
+              </div>
+
+              <div class="balance-card-divider"></div>
+
+              <div class="balance-card-bottom">
+                <span class="disclaimer">Tracked in FastPay – may differ from bank</span>
+                <button id="homeSyncBtn" class="sync-pill-btn">
+                  <span class="material-symbols-rounded">sync</span>
+                  <span>Check / Sync</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- PROMINENT FAILED PAYMENT SCREEN SHOWCASE BANNER -->
+            <div id="quickFailedDemoBtn" class="failed-demo-banner mt-16">
+              <div class="d-flex align-center gap-10">
+                <div class="failed-icon-circle">
+                  <span class="material-symbols-rounded">cancel</span>
+                </div>
+                <div>
+                  <div class="failed-demo-title">Tap to See: Failed Payment Screen</div>
+                  <div class="failed-demo-subtitle">See how FastPay answers "Did my money get deducted?"</div>
+                </div>
+              </div>
+              <span class="material-symbols-rounded text-danger" style="font-size:20px;">chevron_right</span>
+            </div>
+
+            <!-- Quick Action Grid (Scan QR removed per user instruction) -->
+            <div class="section-title">Quick Payments</div>
+            <div class="quick-grid five-col">
+              <div class="quick-action-item" id="qaRecharge">
+                <div class="qa-icon teal">
+                  <span class="material-symbols-rounded">phone_android</span>
+                </div>
+                <span>Recharge</span>
+              </div>
+              <div class="quick-action-item" id="qaElectricity">
+                <div class="qa-icon orange">
+                  <span class="material-symbols-rounded">electric_bolt</span>
+                </div>
+                <span>Electricity</span>
+              </div>
+              <div class="quick-action-item" id="qaLoan">
+                <div class="qa-icon purple">
+                  <span class="material-symbols-rounded">account_balance</span>
+                </div>
+                <span>Loan EMI</span>
+              </div>
+              <div class="quick-action-item" id="qaSendUpi">
+                <div class="qa-icon green">
+                  <span class="material-symbols-rounded">send</span>
+                </div>
+                <span>To UPI ID</span>
+              </div>
+              <div class="quick-action-item" id="qaSplitBill">
+                <div class="qa-icon indigo">
+                  <span class="material-symbols-rounded">group</span>
+                </div>
+                <span>Split Bill</span>
+              </div>
+            </div>
+
+            <!-- Recent Transactions Header -->
+            <div class="section-header-row mt-20">
+              <span class="section-title mb-0">Recent Transactions</span>
+              <button id="seeAllHistoryBtn" class="link-btn">See All & Expenses</button>
+            </div>
+
+            <!-- Recent Transactions List -->
+            <div id="recentTxnList" class="txn-list">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. SCANNER SCREEN -->
+        <div id="screenScanner" class="screen">
+          <div class="scanner-topbar">
+            <button id="scannerBackBtn" class="icon-btn-light">
+              <span class="material-symbols-rounded">arrow_back</span>
+            </button>
+            <span>Scan UPI QR</span>
+            <button id="scannerFlashBtn" class="icon-btn-light">
+              <span class="material-symbols-rounded">flash_on</span>
+            </button>
+          </div>
+
+          <div class="scanner-body">
+            <div class="viewfinder-box">
+              <div class="scan-laser"></div>
+              <video id="cameraVideo" playsinline autoplay muted></video>
+              <canvas id="cameraCanvas" style="display:none;"></canvas>
+              <div class="viewfinder-placeholder" id="cameraPlaceholder">
+                <span class="material-symbols-rounded">qr_code_scanner</span>
+                <p>Align any UPI QR code in frame</p>
+                <button id="startCamBtn" class="pill-btn light mt-10">
+                  <span class="material-symbols-rounded">photo_camera</span>
+                  <span>Enable Live Camera</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Demo / Quick Pick Merchant QR codes for instant test -->
+            <div class="demo-qrs-wrapper">
+              <p class="demo-heading">⚡ Instant Demo QRs (Tap to test):</p>
+              <div class="demo-chip-grid">
+                <button class="demo-qr-chip" data-qr="upi://pay?pa=bluetokai@icici&pn=Blue%20Tokai%20Coffee&am=280.00&cu=INR&tn=Coffee%20and%20Snacks">
+                  ☕ Blue Tokai (₹280)
+                </button>
+                <button class="demo-qr-chip" data-qr="upi://pay?pa=naturesbasket@hdfcbank&pn=Nature%27s%20Basket&am=1250.00&cu=INR&tn=Groceries">
+                  🛒 Nature's Basket (₹1250)
+                </button>
+                <button class="demo-qr-chip" data-qr="upi://pay?pa=apollopharmacy@axisbank&pn=Apollo%20Pharmacy&am=420.00&cu=INR&tn=Medicines">
+                  💊 Apollo Pharmacy (₹420)
+                </button>
+                <button class="demo-qr-chip" data-qr="upi://pay?pa=sharmakirana@paytm&pn=Sharma%20Kirana&cu=INR">
+                  🏪 Sharma Kirana (Custom Amt)
+                </button>
+              </div>
+            </div>
+
+            <button id="manualQrBtn" class="secondary-btn-outline w-100 mt-16">
+              <span class="material-symbols-rounded">keyboard</span>
+              <span>Enter or Paste UPI ID / Link</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. CONFIRM PAYMENT SCREEN -->
+        <div id="screenConfirmPayment" class="screen">
+          <div class="app-bar">
+            <button id="confirmBackBtn" class="icon-btn">
+              <span class="material-symbols-rounded">arrow_back</span>
+            </button>
+            <h2>Confirm Payment</h2>
+          </div>
+          <div class="screen-body pb-80">
+            <!-- Payee Profile Card -->
+            <div class="payee-card">
+              <div class="payee-avatar" id="confirmPayeeAvatar">P</div>
+              <div class="payee-info">
+                <div class="payee-name" id="confirmPayeeName">Payee Name</div>
+                <div class="payee-upi" id="confirmPayeeUpi">payee@bank</div>
+              </div>
+            </div>
+
+            <!-- Warnings: First time payee & Duplicate within 2 mins -->
+            <div id="firstTimePayeeWarn" class="warning-banner amber hidden">
+              <span class="material-symbols-rounded">warning</span>
+              <div>
+                <strong>First-time payee:</strong> Please double-check the recipient's UPI address.
+              </div>
+            </div>
+
+            <div id="duplicatePayeeWarn" class="warning-banner red hidden">
+              <span class="material-symbols-rounded">error</span>
+              <div>
+                <strong>Recent Payment Warning:</strong> You paid this exact amount to this payee in the last 2 minutes. Avoid paying twice!
+              </div>
+            </div>
+
+            <!-- Amount Input -->
+            <div class="form-group mt-20">
+              <label>Amount (₹)</label>
+              <div class="amount-input-box">
+                <span class="currency">₹</span>
+                <input type="number" id="confirmAmountInput" step="0.01" placeholder="0.00">
+              </div>
+            </div>
+
+            <!-- Expense Category Selector -->
+            <div class="form-group">
+              <label>Expense Category (for Salary Tracker)</label>
+              <select id="confirmCategorySelect">
+                <option value="food">🍔 Food & Dining / Groceries</option>
+                <option value="rent">🏠 Rent & Utilities / Bills</option>
+                <option value="emi">🏦 Loan EMI & Debt</option>
+                <option value="recharge">📱 Mobile Recharge & Tech</option>
+                <option value="shopping">🛍️ Shopping & Personal</option>
+                <option value="other">📦 Others</option>
+              </select>
+            </div>
+
+            <!-- Optional Note -->
+            <div class="form-group">
+              <label>Note (optional)</label>
+              <input type="text" id="confirmNoteInput" placeholder="What is this for?">
+            </div>
+
+            <!-- Simulation Outcome Selector -->
+            <div class="test-scenario-box">
+              <div class="scenario-title">
+                <span class="material-symbols-rounded">science</span>
+                <span>Select Bank Response Outcome:</span>
+              </div>
+              <select id="simOutcomeSelect">
+                <option value="failed_insufficient">❌ Failed: Insufficient Balance (Money Safe)</option>
+                <option value="failed_wrong_pin">❌ Failed: Incorrect UPI PIN (Money Safe)</option>
+                <option value="failed_bank_down">❌ Failed: Bank Server Down (Money Safe)</option>
+                <option value="success" selected>✅ Success (Bank Confirms Debit)</option>
+                <option value="pending">⏳ Pending (Bank Timeout - Placed On Hold)</option>
+                <option value="refund_expected">⚠️ Debited But Failed (Refund in 3-5 days)</option>
+                <option value="cancelled">🚫 Cancelled by User (Money Safe)</option>
+              </select>
+            </div>
+
+            <button id="executePayBtn" class="primary-btn mt-24">Pay Now</button>
+          </div>
+        </div>
+
+        <!-- 6. PAYMENT RESULT SCREEN (PRD Section 7.4) -->
+        <div id="screenResult" class="screen">
+          <div class="app-bar no-border justify-end">
+            <button id="resultShareBtn" class="icon-btn" title="Share Receipt">
+              <span class="material-symbols-rounded">share</span>
+            </button>
+            <button id="resultCloseBtn" class="icon-btn" title="Close">
+              <span class="material-symbols-rounded">close</span>
+            </button>
+          </div>
+          <div class="screen-body text-center pb-80">
+            <!-- Animated Result Icon -->
+            <div id="resultStatusIconBox" class="result-icon-box success">
+              <span id="resultIcon" class="material-symbols-rounded">check_circle</span>
+            </div>
+
+            <h2 id="resultHeadline" class="result-headline success">Payment Successful</h2>
+            <div id="resultReassuranceSub" class="reassurance-pill-sub success mt-4">Money debited and transferred</div>
+
+            <div id="resultAmount" class="result-amount">₹280.00</div>
+            <div id="resultPayeeText" class="result-payee">Paid to Blue Tokai Coffee (bluetokai@icici)</div>
+            <div id="resultTimeText" class="result-time">Today, 02:45 PM</div>
+
+            <!-- "Where is my money?" Card (Section 7.4) -->
+            <div id="whereIsMyMoneyCard" class="where-money-card success mt-20">
+              <div class="wmm-header">
+                <div class="wmm-title-row">
+                  <span class="material-symbols-rounded wmm-icon">verified_user</span>
+                  <span id="wmmTitle" class="wmm-title">Money Transferred</span>
+                </div>
+                <span class="wmm-badge">Where is my money?</span>
+              </div>
+              <p id="wmmBody" class="wmm-body">₹280.00 was debited from your bank account and credited to Blue Tokai Coffee.</p>
+              <p id="wmmSubtext" class="wmm-subtext">Your tracked balance has been updated automatically.</p>
+            </div>
+
+            <!-- Details & Balance Impact Card -->
+            <div class="receipt-card mt-16">
+              <div class="receipt-row">
+                <span class="lbl">Your Available Bank Balance</span>
+                <span id="resultUpdatedBal" class="val bold">₹14,720.00</span>
+              </div>
+              <div class="receipt-row mt-4">
+                <span class="lbl">Deduction Amount</span>
+                <span id="resultDeductionText" class="val bold text-success">₹0.00 (Unchanged)</span>
+              </div>
+              <div class="receipt-divider"></div>
+              <div class="receipt-row">
+                <span class="lbl">UPI Reference ID</span>
+                <span class="val font-mono">
+                  <span id="resultRefNo">UPI928371</span>
+                  <span id="copyRefBtn" class="material-symbols-rounded copy-icon" title="Copy">content_copy</span>
+                </span>
+              </div>
+              <div id="resultFailureReasonRow" class="receipt-row mt-6 hidden">
+                <span class="lbl">Failure Reason</span>
+                <span id="resultFailureReasonText" class="val text-danger" style="text-align:right; font-size:12px;">Bank server timeout</span>
+              </div>
+              <div id="resultNoteRow" class="receipt-row hidden">
+                <span class="lbl">Note</span>
+                <span id="resultNoteText" class="val">Coffee</span>
+              </div>
+            </div>
+
+            <!-- Quick Split Button (Appears on Successful Payments) -->
+            <button id="resultSplitBillBtn" class="split-expense-hero-btn mt-14 hidden">
+              <span class="material-symbols-rounded">group_add</span>
+              <span>Split this Bill with Friends</span>
+            </button>
+
+            <!-- Context Actions -->
+            <div id="resultActionContainer" class="result-actions mt-20">
+              <!-- Rendered dynamically (Retry for failed, Check status for pending, etc.) -->
+            </div>
+            <button id="resultDoneBtn" class="primary-btn-outline w-100 mt-10">Done / Back to Home</button>
+            <button id="resultReportBtn" class="link-btn w-100 mt-10">Report an Issue / Need Help?</button>
+          </div>
+        </div>
+
+        <!-- 7. HISTORY & EXPENSE TRACKER SCREEN -->
+        <div id="screenHistory" class="screen">
+          <div class="app-bar">
+            <h2>History & Expense Tracker</h2>
+            <button id="exportCsvBtn" class="icon-btn" title="Export CSV">
+              <span class="material-symbols-rounded">download</span>
+            </button>
+          </div>
+          <div class="screen-body no-pad-top pb-80">
+            
+            <!-- --- AESTHETIC CIRCLE EXPENSE TRACKER --- -->
+            <div class="aesthetic-circle-card mt-12">
+              <div class="circle-chart-wrapper">
+                <svg class="expense-ring-svg" viewBox="0 0 220 220">
+                  <!-- Subtle background track representing 100% total income -->
+                  <circle class="ring-track" cx="110" cy="110" r="82" />
+                  <!-- Dynamic SVG arcs showing how much has been spent -->
+                  <g id="ringSegmentsGroup"></g>
+                </svg>
+                <!-- Center of circle: strictly JUST INCOME amount (no writing, minimum clutter) -->
+                <div class="circle-center-income" id="editSalaryBtn" title="Tap to edit income">
+                  <span class="income-value" id="expenseSalaryVal">₹65,000</span>
+                </div>
+              </div>
+
+              <!-- Minimal aesthetic stats: Spent vs Left -->
+              <div class="circle-minimal-stats">
+                <div class="minimal-stat-item">
+                  <span class="stat-bullet spent"></span>
+                  <span class="stat-text" id="expenseSpentText">₹26,740 spent</span>
+                </div>
+                <div class="minimal-stat-divider">·</div>
+                <div class="minimal-stat-item">
+                  <span class="stat-bullet remaining"></span>
+                  <span class="stat-text" id="expenseRemainingText">₹38,260 left</span>
+                </div>
+              </div>
+
+              <!-- Minimal category dot pills (EMI, Rent, Food, Recharge) -->
+              <div class="circle-category-row" id="circleCategoryRow">
+                <!-- Rendered dynamically via JS with minimal color dots and amounts -->
+              </div>
+            </div>
+
+            <!-- History Filters Bar -->
+            <div class="history-filter-bar mt-16">
+              <div class="chip-scroll">
+                <button class="filter-chip active" data-filter-status="all">All Status</button>
+                <button class="filter-chip" data-filter-status="success">Success</button>
+                <button class="filter-chip" data-filter-status="pending">Pending</button>
+                <button class="filter-chip" data-filter-status="failed">Failed</button>
+                <button class="filter-chip" data-filter-status="cancelled">Cancelled</button>
+              </div>
+              <div class="chip-scroll mt-6">
+                <button class="filter-chip active" data-filter-cat="all">All Categories</button>
+                <button class="filter-chip" data-filter-cat="emi">EMI</button>
+                <button class="filter-chip" data-filter-cat="rent">Rent</button>
+                <button class="filter-chip" data-filter-cat="food">Food</button>
+                <button class="filter-chip" data-filter-cat="recharge">Recharge</button>
+              </div>
+            </div>
+
+            <!-- Grouped Transactions List -->
+            <div id="historyGroupedList" class="mt-8">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. TRANSACTION DETAILS SCREEN (PRD FR-TH-4) -->
+        <div id="screenDetails" class="screen">
+          <div class="app-bar">
+            <button id="detailsBackBtn" class="icon-btn">
+              <span class="material-symbols-rounded">arrow_back</span>
+            </button>
+            <h2>Transaction Details</h2>
+          </div>
+          <div class="screen-body pb-80" id="detailsContainer">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- 9. SEARCH SCREEN (PRD Section 8.5 - Left of Home) -->
+        <div id="screenSearch" class="screen">
+          <div class="app-bar">
+            <h2>Search FastPay</h2>
+          </div>
+          <div class="search-input-wrapper">
+            <span class="material-symbols-rounded">search</span>
+            <input type="text" id="searchInput" placeholder="Search payee, UPI ID, note, amount...">
+            <button id="clearSearchBtn" class="icon-ghost-btn hidden">
+              <span class="material-symbols-rounded">close</span>
+            </button>
+          </div>
+          <div class="screen-body no-pad-top pb-80" id="searchResultsBody">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <!-- 10. NOTIFICATIONS SCREEN (PRD Section 8.6) -->
+        <div id="screenNotifications" class="screen">
+          <div class="app-bar">
+            <h2>Alerts & Reminders</h2>
+            <button id="markAllReadBtn" class="link-btn">Mark read</button>
+          </div>
+          <div class="screen-body no-pad-top pb-80" id="notifListBody">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <!-- 11. PROFILE SCREEN & RECEIVE QR (PRD Section 8.7) -->
+        <div id="screenProfile" class="screen">
+          <div class="app-bar">
+            <button id="profileBackBtn" class="icon-btn">
+              <span class="material-symbols-rounded">arrow_back</span>
+            </button>
+            <h2>My Profile & QR</h2>
+          </div>
+          <div class="screen-body pb-80">
+            <div class="profile-card-header">
+              <div class="profile-big-avatar" id="profAvatar">S</div>
+              <h3 id="profName">Sahil Pisalkar</h3>
+              <p id="profPhone">+91 9876543210</p>
+              <div class="bank-pill-badge" id="profBankBadge">HDFC Bank • sahil@okhdfcbank</div>
+            </div>
+
+            <!-- Receive QR Card -->
+            <div class="receive-qr-card">
+              <div class="rqr-title">
+                <span class="material-symbols-rounded">qr_code_2</span>
+                <span>Scan to Pay Me via UPI</span>
+              </div>
+              <div id="receiveQrCodeBox" class="qr-canvas-holder"></div>
+              <div id="receiveUpiText" class="receive-upi-id">sahil@okhdfcbank</div>
+              <div id="receiveAmtTag" class="receive-amt-tag hidden">Requesting ₹0.00</div>
+
+              <div class="receive-qr-actions mt-12">
+                <button id="setReceiveAmtBtn" class="pill-btn secondary">Set Amount</button>
+                <button id="shareQrBtn" class="pill-btn primary">Share QR</button>
+              </div>
+            </div>
+
+            <!-- Settings -->
+            <div class="settings-group mt-20">
+              <div class="setting-item">
+                <div class="setting-info">
+                  <div class="setting-title">Monthly Salary Tracker</div>
+                  <div class="setting-desc" id="profileSalaryDesc">Track spending out of ₹65,000</div>
+                </div>
+                <button id="profileChangeSalaryBtn" class="link-btn">Change</button>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <div class="setting-title">App Lock (4-Digit PIN)</div>
+                  <div class="setting-desc">Require PIN on application launch</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="settingAppLock">
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <div class="setting-title">Hide Balance by Default</div>
+                  <div class="setting-desc">Obscure balance on Home screen</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="settingHideBal">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Data & Policy -->
+            <div class="settings-group mt-16">
+              <div class="setting-item clickable" id="aboutBtn">
+                <div class="setting-info">
+                  <div class="setting-title">About FastPay</div>
+                  <div class="setting-desc">v1.0 (Draft) • Offline-First UPI Client</div>
+                </div>
+                <span class="material-symbols-rounded text-muted">chevron_right</span>
+              </div>
+              <div class="setting-item clickable" id="resetDataBtn">
+                <div class="setting-info">
+                  <div class="setting-title text-danger">Reset All Local Data</div>
+                  <div class="setting-desc">Clear local ledger, transactions, and profile</div>
+                </div>
+                <span class="material-symbols-rounded text-danger">delete</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12. RECHARGE SCREEN (PRD Section 8.2.4) -->
+        <div id="screenRecharge" class="screen">
+          <div class="app-bar">
+            <button id="rechargeBackBtn" class="icon-btn">
+              <span class="material-symbols-rounded">arrow_back</span>
+            </button>
+            <h2>Recharge Mobile</h2>
+          </div>
+          <div class="screen-body pb-80">
+            <div class="form-group">
+              <label>Mobile Number</label>
+              <div class="input-prefix-box">
+                <span class="prefix">+91</span>
+                <input type="tel" id="rcMobile" maxlength="10" placeholder="10-digit number">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Operator</label>
+              <select id="rcOperator">
+                <option value="Jio">Jio Prepaid</option>
+                <option value="Airtel">Airtel Prepaid</option>
+                <option value="Vi">Vodafone Idea (Vi)</option>
+                <option value="BSNL">BSNL Prepaid</option>
+              </select>
+            </div>
+
+            <div class="section-title mt-20">Select Plan</div>
+            <div class="plan-cards-list">
+              <div class="plan-card active" data-amount="299" data-desc="Unlimited Voice + 1.5GB/day (28 Days)">
+                <div class="plan-top">
+                  <span class="plan-price">₹299</span>
+                  <span class="plan-validity">28 Days</span>
+                </div>
+                <div class="plan-details">1.5 GB/Day • 100 SMS/Day • Unlimited Calls</div>
+              </div>
+              <div class="plan-card" data-amount="349" data-desc="Unlimited 5G + 2GB/day (28 Days)">
+                <div class="plan-top">
+                  <span class="plan-price">₹349</span>
+                  <span class="plan-validity">28 Days</span>
+                </div>
+                <div class="plan-details">2.0 GB/Day • Truly Unlimited 5G Data</div>
+              </div>
+              <div class="plan-card" data-amount="719" data-desc="Unlimited Voice + 1.5GB/day (84 Days)">
+                <div class="plan-top">
+                  <span class="plan-price">₹719</span>
+                  <span class="plan-validity">84 Days</span>
+                </div>
+                <div class="plan-details">1.5 GB/Day • 3 Months Validity</div>
+              </div>
+            </div>
+            <button id="rcProceedBtn" class="primary-btn mt-24">Proceed to Pay</button>
+          </div>
+        </div>
+
+        <!-- 13. ELECTRICITY BILL SCREEN (PRD Section 8.2.5) -->
+        <div id="screenElectricity" class="screen">
+          <div class="app-bar">
+            <button id="electricityBackBtn" class="icon-btn">
+              <span class="material-symbols-rounded">arrow_back</span>
+            </button>
+            <h2>Electricity Bill</h2>
+          </div>
+          <div class="screen-body pb-80">
+            <div class="form-group">
+              <label>Electricity Board / Provider</label>
+              <select id="ebProvider">
+                <option value="MSEDCL (Maharashtra)">MSEDCL (Maharashtra)</option>
+                <option value="Adani Electricity Mumbai">Adani Electricity Mumbai</option>
+                <option value="Tata Power">Tata Power (Mumbai/Delhi)</option>
+                <option value="BESCOM">BESCOM (Bengaluru)</option>
+                <option value="BSES Rajdhani">BSES Rajdhani (Delhi)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Consumer Number / Account ID</label>
+              <input type="text" id="ebConsumerNo" value="028650019234" placeholder="Enter consumer number">
+            </div>
+            <div class="form-group">
+              <label>Bill Amount (₹)</label>
+              <input type="number" id="ebAmount" value="1450" placeholder="Enter amount on bill">
+              <small>Without a custom backend, amount is entered manually from your bill.</small>
+            </div>
+            <button id="ebProceedBtn" class="primary-btn mt-24">Proceed to Pay</button>
+          </div>
+        </div>
+
+        <!-- 14. LOAN EMI SCREEN (PRD Section 8.2.6) -->
+        <div id="screenLoan" class="screen">
+          <div class="app-bar">
+            <button id="loanBackBtn" class="icon-btn">
+              <span class="material-symbols-rounded">arrow_back</span>
+            </button>
+            <h2>Loan EMI Payment</h2>
+          </div>
+          <div class="screen-body pb-80">
+            <div class="form-group">
+              <label>Lender / Financial Institution</label>
+              <select id="lnLender">
+                <option value="HDFC Bank Loans">HDFC Bank Loans</option>
+                <option value="Bajaj Finserv">Bajaj Finserv</option>
+                <option value="SBI Home Loans">SBI Home & Auto Loans</option>
+                <option value="Tata Capital">Tata Capital</option>
+                <option value="Muthoot Finance">Muthoot Finance</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Loan Account / LAN Number</label>
+              <input type="text" id="lnAccountNo" value="HL-99281-2024" placeholder="e.g. LN-1029410">
+            </div>
+            <div class="form-group">
+              <label>Monthly Installment (₹)</label>
+              <input type="number" id="lnAmount" value="8500" placeholder="Enter EMI amount">
+            </div>
+            <div class="form-group">
+              <label>Monthly Due Date</label>
+              <select id="lnDueDay">
+                <option value="1">1st of every month</option>
+                <option value="5" selected>5th of every month</option>
+                <option value="10">10th of every month</option>
+                <option value="15">15th of every month</option>
+              </select>
+            </div>
+            <button id="lnProceedBtn" class="primary-btn mt-24">Proceed to Pay EMI</button>
+          </div>
+        </div>
+
+        <!-- RECOVERY PROMPT MODAL (PRD Section 9.4) -->
+        <div id="recoveryModal" class="modal-overlay hidden">
+          <div class="modal-card">
+            <div class="modal-header">
+              <span class="material-symbols-rounded text-warning">warning</span>
+              <h3>Payment Recovery</h3>
+            </div>
+            <p id="recoveryPromptText">We couldn't confirm your last payment of ₹850.00 to Nature's Basket. What happened?</p>
+            <div class="info-banner amber mt-12">
+              <p>Check your bank SMS. If money was debited, mark as Success. If cancelled or failed, mark as Failed to release the hold.</p>
+            </div>
+            <div class="modal-actions mt-20">
+              <button id="recoveryMarkFailedBtn" class="pill-btn danger">Mark as Failed</button>
+              <button id="recoveryMarkSuccessBtn" class="pill-btn primary">Mark as Success</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BANK SYNC & LEDGER MODAL (PRD Section 8.2.3) -->
+        <div id="syncModal" class="modal-overlay hidden">
+          <div class="modal-card wide">
+            <div class="modal-header">
+              <div class="d-flex align-center gap-8">
+                <span class="material-symbols-rounded text-primary">sync</span>
+                <h3>Bank Balance & Ledger</h3>
+              </div>
+              <button id="closeSyncModalBtn" class="icon-ghost-btn">
+                <span class="material-symbols-rounded">close</span>
+              </button>
+            </div>
+
+            <div class="modal-tabs">
+              <button class="modal-tab active" data-tab="syncTab">Sync Balance</button>
+              <button class="modal-tab" data-tab="ledgerTab">Ledger Audit Trail</button>
+            </div>
+
+            <div id="syncTab" class="tab-pane active">
+              <div class="info-banner blue">
+                <div>
+                  <strong>Formula (PRD Section 7.2):</strong><br>
+                  Available = Opening + Credits - Successful Debits - Holds
+                </div>
+              </div>
+              <div class="form-group mt-16">
+                <label>Actual Bank Account Balance (₹)</label>
+                <div class="amount-input-box small">
+                  <span class="currency">₹</span>
+                  <input type="number" id="syncBalanceInput" placeholder="0.00">
+                </div>
+                <small>Enter the exact balance from your bank app. FastPay logs this adjustment in your audit ledger.</small>
+              </div>
+              <button id="submitSyncBtn" class="primary-btn mt-16">Update & Sync Balance</button>
+            </div>
+
+            <div id="ledgerTab" class="tab-pane">
+              <div id="ledgerAuditList" class="ledger-audit-list">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- APP PIN LOCK OVERLAY (PRD FR-SP-5) -->
+        <div id="pinLockModal" class="modal-overlay pin-lock hidden">
+          <div class="pin-lock-content">
+            <div class="pin-lock-icon">
+              <span class="material-symbols-rounded">lock</span>
+            </div>
+            <h3>Enter FastPay PIN</h3>
+            <p>Enter your 4-digit security PIN to unlock</p>
+            <div class="pin-dots">
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+            </div>
+            <div class="keypad">
+              <button class="key-btn" data-key="1">1</button>
+              <button class="key-btn" data-key="2">2</button>
+              <button class="key-btn" data-key="3">3</button>
+              <button class="key-btn" data-key="4">4</button>
+              <button class="key-btn" data-key="5">5</button>
+              <button class="key-btn" data-key="6">6</button>
+              <button class="key-btn" data-key="7">7</button>
+              <button class="key-btn" data-key="8">8</button>
+              <button class="key-btn" data-key="9">9</button>
+              <button class="key-btn special" id="keypadClear">C</button>
+              <button class="key-btn" data-key="0">0</button>
+              <button class="key-btn special" id="keypadBack">⌫</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AUTHENTIC UPI PIN PAYMENT MODAL (Asked before paying) -->
+        <div id="upiPinModal" class="modal-overlay upi-pin-overlay hidden">
+          <div class="upi-pin-sheet">
+            <div class="upi-pin-top-bar">
+              <div class="upi-bank-tag">
+                <span class="material-symbols-rounded upi-shield-icon">verified_user</span>
+                <div>
+                  <div class="upi-pin-heading">ENTER 4-DIGIT UPI PIN</div>
+                  <div class="upi-bank-sub" id="upiPinBankLabel">HDFC Bank • • • • 4821</div>
+                </div>
+              </div>
+              <button id="cancelUpiPinBtn" class="icon-ghost-btn" title="Cancel">
+                <span class="material-symbols-rounded">close</span>
+              </button>
+            </div>
+
+            <!-- Paying Recipient & Amount Badge -->
+            <div class="upi-paying-info-card">
+              <div class="d-flex justify-between align-center">
+                <div class="paying-to-meta">
+                  <span class="lbl-dim">Paying to:</span>
+                  <div class="paying-target-name" id="upiPinPayeeName">Blue Tokai Coffee</div>
+                  <div class="paying-target-upi" id="upiPinPayeeUpi">bluetokai@icici</div>
+                </div>
+                <div class="paying-target-amount" id="upiPinAmount">₹280.00</div>
+              </div>
+            </div>
+
+            <!-- 4 Masked PIN Dots -->
+            <div class="upi-pin-dots-container">
+              <div class="upi-dots-row">
+                <span class="upi-dot" id="upiDot0"></span>
+                <span class="upi-dot" id="upiDot1"></span>
+                <span class="upi-dot" id="upiDot2"></span>
+                <span class="upi-dot" id="upiDot3"></span>
+              </div>
+              <div id="upiPinNotice" class="upi-pin-notice">
+                <span class="material-symbols-rounded" style="font-size:14px;">lock</span>
+                <span>UPI PIN ensures only you can authorize transfers from your bank</span>
+              </div>
+            </div>
+
+            <!-- Numeric Keypad -->
+            <div class="upi-keypad">
+              <button class="upi-key-btn" data-upi-key="1">1</button>
+              <button class="upi-key-btn" data-upi-key="2">2</button>
+              <button class="upi-key-btn" data-upi-key="3">3</button>
+              <button class="upi-key-btn" data-upi-key="4">4</button>
+              <button class="upi-key-btn" data-upi-key="5">5</button>
+              <button class="upi-key-btn" data-upi-key="6">6</button>
+              <button class="upi-key-btn" data-upi-key="7">7</button>
+              <button class="upi-key-btn" data-upi-key="8">8</button>
+              <button class="upi-key-btn" data-upi-key="9">9</button>
+              <button class="upi-key-btn special" id="upiClearBtn">C</button>
+              <button class="upi-key-btn" data-upi-key="0">0</button>
+              <button class="upi-key-btn special" id="upiBackBtn">⌫</button>
+            </div>
+
+            <button id="confirmUpiPinBtn" class="upi-submit-btn mt-10">
+              <span class="material-symbols-rounded">check</span>
+              <span>Confirm & Transfer</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CONTACTS PICKER MODAL -->
+        <div id="contactsModal" class="modal-overlay contacts-picker-overlay hidden">
+          <div class="contacts-sheet">
+            <div class="contacts-header">
+              <div class="d-flex align-center gap-8">
+                <span class="material-symbols-rounded text-primary">contacts</span>
+                <h3>Select from Contacts</h3>
+              </div>
+              <button id="closeContactsModalBtn" class="icon-ghost-btn">
+                <span class="material-symbols-rounded">close</span>
+              </button>
+            </div>
+            <div class="contacts-search-box mt-10">
+              <span class="material-symbols-rounded">search</span>
+              <input type="text" id="contactSearchInput" placeholder="Search by name or phone..." />
+            </div>
+            <div class="contacts-list mt-12" id="contactsListContainer">
+              <!-- Rendered via JS -->
+            </div>
+            <div class="contacts-footer mt-12 d-flex justify-between align-center">
+              <span id="selectedContactsCount" class="font-12 text-muted">0 selected</span>
+              <button id="addSelectedContactsBtn" class="pill-btn primary">
+                Add to Split
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CREATE / SAVE GROUP MODAL -->
+        <div id="createGroupModal" class="modal-overlay create-group-overlay hidden">
+          <div class="modal-card">
+            <div class="modal-header">
+              <h3>Create Split Group</h3>
+              <button id="closeCreateGroupBtn" class="icon-ghost-btn"><span class="material-symbols-rounded">close</span></button>
+            </div>
+            <div class="modal-body">
+              <label class="font-12 bold text-muted">Group Name</label>
+              <input type="text" id="groupNameInput" class="split-text-input mt-6" placeholder="e.g. Flatmates, Goa Trip, Office Lunch" maxlength="40" />
+
+              <div class="font-12 bold text-muted mt-14">Select Contacts to Include:</div>
+              <div class="group-contacts-pick-list mt-6" id="groupContactsPickList">
+                <!-- Checkboxes populated via JS -->
+              </div>
+            </div>
+            <div class="modal-footer mt-16 d-flex justify-end gap-8">
+              <button id="cancelCreateGroupBtn" class="pill-btn light">Cancel</button>
+              <button id="saveGroupSubmitBtn" class="pill-btn primary">Save Group</button>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- /appViewport -->
+
+      <!-- ============================================================ -->
+      <!-- SPLIT BILL SCREEN  (overlays inside phone frame)             -->
+      <!-- ============================================================ -->
+      <div id="screenSplitBill" class="screen split-bill-screen">
+        <div class="app-bar">
+          <button id="splitBillBackBtn" class="icon-btn">
+            <span class="material-symbols-rounded">arrow_back</span>
+          </button>
+          <h2>Split Bill</h2>
+          <button id="splitBillResetBtn" class="icon-btn" title="Reset">
+            <span class="material-symbols-rounded">restart_alt</span>
+          </button>
+        </div>
+        <div class="screen-body pb-80">
+          <!-- Step 1: Bill Details and Friends -->
+          <div id="splitStep1" class="split-step active-step">
+            <div class="split-section-label">Total Bill Amount</div>
+            <div class="split-amount-row">
+              <span class="split-currency">&#x20B9;</span>
+              <input type="number" id="splitTotalAmount" class="split-amount-input" placeholder="0" min="1" inputmode="decimal" />
+            </div>
+            <div class="split-section-label mt-16">Bill Title <span class="optional-tag">optional</span></div>
+            <input type="text" id="splitBillTitle" class="split-text-input" placeholder="e.g. Dinner at Barbeque Nation" maxlength="60" />
+            <div class="split-section-label mt-16">Split Method</div>
+            <div class="split-method-tabs">
+              <button class="split-method-tab active" data-method="equal">
+                <span class="material-symbols-rounded">balance</span>Equal
+              </button>
+              <button class="split-method-tab" data-method="custom">
+                <span class="material-symbols-rounded">tune</span>Custom
+              </button>
+              <button class="split-method-tab" data-method="percent">
+                <span class="material-symbols-rounded">percent</span>%
+              </button>
+            </div>
+            <!-- Groups & Quick Pick -->
+            <div class="split-section-label mt-16 d-flex justify-between align-center">
+              <span>Quick Select Group</span>
+              <button id="openNewGroupBtn" class="link-btn" style="font-size:11px; font-weight:700;">+ New Group</button>
+            </div>
+            <div class="groups-chip-scroll" id="splitGroupsScroll">
+              <!-- Rendered via JS (e.g. Flatmates, Trip, Office) -->
+            </div>
+
+            <!-- Friends in Current Split -->
+            <div class="split-section-label mt-16 d-flex justify-between align-center">
+              <span>Friends in this Split</span>
+              <button id="saveAsGroupBtn" class="link-btn hidden" style="font-size:11px; font-weight:700; color:#10B981;">
+                <span class="material-symbols-rounded" style="font-size:14px; vertical-align:middle;">bookmark_add</span> Save as Group
+              </button>
+            </div>
+            <div id="splitFriendsList" class="split-friends-list"></div>
+
+            <!-- Add Friends Actions: From Contacts or Manual Phone/UPI -->
+            <div class="add-methods-tabs mt-12">
+              <button id="openContactsPickerBtn" class="split-action-pill-btn">
+                <span class="material-symbols-rounded">contacts</span>
+                <span>Pick from Contacts</span>
+              </button>
+            </div>
+
+            <div class="manual-add-box mt-10">
+              <div class="manual-add-title">Add by Phone Number or UPI ID:</div>
+              <div class="add-friend-form mt-6">
+                <div class="add-friend-inputs">
+                  <input type="text" id="friendNameInput" class="split-text-input" placeholder="Name (e.g. Rohit)" maxlength="30" />
+                  <input type="text" id="friendUpiInput" class="split-text-input mt-6" placeholder="10-digit Phone or UPI ID (e.g. 9876543210)" maxlength="50" />
+                </div>
+                <button id="addFriendBtn" class="add-friend-btn" title="Add Friend">
+                  <span class="material-symbols-rounded">person_add</span>
+                </button>
+              </div>
+              <div class="helper-text mt-4" style="font-size:11px; color:#64748B;">
+                💡 Tip: Type a 10-digit phone number or UPI ID (e.g. name@upi).
+              </div>
+            </div>
+            <button id="splitCalculateBtn" class="split-primary-btn mt-20">
+              <span class="material-symbols-rounded">calculate</span>Calculate Split
+            </button>
+          </div>
+          <!-- Step 2: Review and Send -->
+          <div id="splitStep2" class="split-step" style="display:none;">
+            <div class="split-summary-card" id="splitSummaryCard"></div>
+            <div class="split-section-label mt-16">Individual Shares</div>
+            <div id="splitSharesList" class="split-shares-list"></div>
+            <div class="split-actions-row mt-16">
+              <button id="splitBackToStep1Btn" class="split-secondary-btn">
+                <span class="material-symbols-rounded">arrow_back</span>Edit
+              </button>
+              <button id="splitRequestAllBtn" class="split-primary-btn flex-1">
+                <span class="material-symbols-rounded">send</span>Request All
+              </button>
+            </div>
+          </div>
+          <!-- Step 3: Done -->
+          <div id="splitStep3" class="split-step" style="display:none;">
+            <div class="split-done-card">
+              <div class="split-done-icon"><span class="material-symbols-rounded">done_all</span></div>
+              <div class="split-done-title">Requests Sent!</div>
+              <div class="split-done-sub" id="splitDoneSubtext"></div>
+              <div id="splitDoneList" class="split-done-list mt-16"></div>
+              <button id="splitNewSplitBtn" class="split-primary-btn mt-20">
+                <span class="material-symbols-rounded">add</span>New Split
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM NAVIGATION BAR (Search on LEFT of Home) -->
+      <nav id="bottomNav" class="bottom-nav">
+        <!-- 1. Search button (On the LEFT of Home button) -->
+        <button class="nav-item" data-nav="screenSearch">
+          <span class="material-symbols-rounded">search</span>
+          <span>Search</span>
+        </button>
+
+        <!-- 2. Home button (Active by default) -->
+        <button class="nav-item active" data-nav="screenHome">
+          <span class="material-symbols-rounded">home</span>
+          <span>Home</span>
+        </button>
+
+        <!-- 3. Center Scanner Button (Prominent Blue FAB) -->
+        <div class="center-fab-wrapper">
+          <button id="navScanFab" class="scan-fab-btn" title="Scan QR to Pay">
+            <span class="material-symbols-rounded">qr_code_scanner</span>
+          </button>
+        </div>
+
+        <!-- 4. History & Expense Tracker button -->
+        <button class="nav-item" data-nav="screenHistory">
+          <span class="material-symbols-rounded">receipt_long</span>
+          <span>History</span>
+        </button>
+
+        <!-- 5. Alerts / Notifications button -->
+        <button class="nav-item" data-nav="screenNotifications">
+          <span class="material-symbols-rounded">notifications</span>
+          <span id="notifBadge" class="nav-badge hidden">2</span>
+          <span>Alerts</span>
+        </button>
+      </nav>
+
+    </div> <!-- /phoneFrame -->
+  </div> <!-- /desktop-wrapper -->
+
+  <script src="app.js"></script>
+</body>
+</html>
